@@ -79,6 +79,15 @@ describe("parser", function()
       assert.are.equal("https://example.com/api/users?page=2&limit=10", requests[1].url)
     end)
 
+    it("supports query parameters on lines after a trailing ? or &", function()
+      local requests = parse(table.concat({
+        "GET https://example.com/api/users?",
+        "page=2&",
+        "limit=10",
+      }, "\n"))
+      assert.are.equal("https://example.com/api/users?page=2&limit=10", requests[1].url)
+    end)
+
     it("does not treat indented lines after a header as URL continuations", function()
       local requests = parse(table.concat({
         "GET https://example.com",
@@ -209,6 +218,24 @@ describe("parser", function()
         "&remember=true",
       }, "\n"))
       assert.are.equal("username=admin&password=secret&remember=true", requests[1].body)
+    end)
+
+    it("allows query separators before or after newlines in urlencoded form bodies", function()
+      local requests = parse(table.concat({
+        "POST https://example.com/connect/token",
+        "Content-Type: application/x-www-form-urlencoded",
+        "",
+        "grant_type=password&",
+        "companyId=wwstudio",
+        "&client_id=Dayforce.HCMAnywhere.Client&",
+        "username=day.ww_api_user",
+        "&password={{dayforcePassword}}",
+      }, "\n"))
+      assert.are.equal(
+        "grant_type=password&companyId=wwstudio&client_id=Dayforce.HCMAnywhere.Client"
+          .. "&username=day.ww_api_user&password={{dayforcePassword}}",
+        requests[1].body
+      )
     end)
 
     it("stops the body at a response handler line", function()
