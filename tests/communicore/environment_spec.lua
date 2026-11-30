@@ -220,6 +220,13 @@ describe("environment", function()
       assert.are.equal("Basic foo", resolved.headers[1].value)
     end)
 
+    it("interpolates VS Code-style $dotenv references", function()
+      local dir = tmpdir()
+      write_file(dir .. "/.env", "SOME_PASS=foo")
+      local resolved = resolve_request("GET https://example.com\nAuthorization: Basic {{$dotenv SOME_PASS}}", dir, nil)
+      assert.are.equal("Basic foo", resolved.headers[1].value)
+    end)
+
     it("interpolates .env variables into the url and body", function()
       local dir = tmpdir()
       write_file(dir .. "/.env", "HOST=api.example.com\nTOKEN=secret")
