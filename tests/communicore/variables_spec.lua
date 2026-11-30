@@ -35,6 +35,20 @@ describe("variables", function()
       assert.are.equal("example.com", out)
     end)
 
+    it("ignores environment variable namespace prefixes", function()
+      local placeholders = {
+        "{{$dotenv TOKEN}}",
+        "{{$dotenv.TOKEN}}",
+        "{{$env TOKEN}}",
+        "{{$env.TOKEN}}",
+        "{{$.env TOKEN}}",
+        "{{$.env.TOKEN}}",
+      }
+      for _, placeholder in ipairs(placeholders) do
+        assert.are.equal("secret", variables.substitute(placeholder, { TOKEN = "secret" }))
+      end
+    end)
+
     it("does not loop forever on cyclic references", function()
       local out = variables.substitute("{{a}}", { a = "{{b}}", b = "{{a}}" })
       -- cycle detection: must terminate; unresolved placeholders may remain

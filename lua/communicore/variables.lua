@@ -11,6 +11,17 @@ local function trim(str)
   return (str:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
+---Removes environment namespace prefixes used by other HTTP clients.
+---@param name string
+---@return string
+local function normalize_name(name)
+  name = trim(name)
+  name = name:gsub("^%$dotenv[%s%.]+", "")
+  name = name:gsub("^%$env[%s%.]+", "")
+  name = name:gsub("^%$%.env[%s%.]+", "")
+  return trim(name)
+end
+
 ---@param str string
 ---@param vars table<string, string>
 ---@param depth number
@@ -21,7 +32,7 @@ local function expand(str, vars, depth)
   end
   local expanded = false
   local out = str:gsub("{{(.-)}}", function(name)
-    local value = vars[trim(name)]
+    local value = vars[normalize_name(name)]
     if value == nil then
       return nil -- leave unknown variables untouched
     end

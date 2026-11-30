@@ -107,6 +107,8 @@ Authorization: Basic {{SOME_PASS}}
 
 With the files above, the request is sent as `GET https://api.example.com/users/1` with an `Authorization: Basic foo` header. Select a named environment with `:CommunicoreEnv qa` (loads `.env` plus `.env.qa`) or `require("communicore").set_env("qa")`.
 
+For compatibility with other HTTP clients, `{{$dotenv SOME_PASS}}`, `{{$env.SOME_PASS}}`, and `{{$.env.SOME_PASS}}` are equivalent to `{{SOME_PASS}}`. A space or a dot may follow each prefix.
+
 ### Response chaining
 
 Name a request with `# @name` and later requests can reference its response (VS Code REST Client syntax,
