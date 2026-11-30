@@ -117,7 +117,7 @@ end
 local function join_form_body(body)
   local parts = {}
   for line in (body .. "\n"):gmatch("(.-)\n") do
-    line = trim(line):gsub("^[?&]", "")
+    line = trim(line):gsub("^[?&]", ""):gsub("[?&]$", "")
     if line ~= "" then
       table.insert(parts, line)
     end
@@ -220,7 +220,7 @@ function M.parse(content)
         has_headers = false
       end
     elseif state == "headers" then
-      if (is_indented(line) or is_query_continuation(line)) and not has_headers then
+      if (is_indented(line) or is_query_continuation(line) or current.url:match("[?&]$")) and not has_headers then
         -- Multi-line URL: continuation lines are concatenated to the URL.
         current.url = current.url .. trim(line)
       elseif is_indented(line) and has_headers then
